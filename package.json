@@ -1,14 +1,17 @@
 {
   "name": "@vedoy/vspe-transport-shield",
-  "version": "0.3.0",
-  "description": "Bounded public VSPE transport-packet validation for Node.js; not a cryptography implementation.",
+  "version": "0.4.0",
+  "description": "VSPE packet validation and a separate standard AES-256-GCM server-secrets envelope for Node.js.",
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./node/index.js"
+    ".": "./node/index.js",
+    "./secrets": "./node/secrets.cjs"
   },
   "files": [
     "node/index.js",
+    "node/secrets.cjs",
+    "node/SECRETS.md",
     "README.md",
     "LICENSE"
   ],
@@ -16,7 +19,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test node/test/*.test.js",
+    "test": "node --test node/test/*.test.js node/secrets.test.cjs",
     "pack:check": "npm pack --dry-run"
   },
   "publishConfig": {
