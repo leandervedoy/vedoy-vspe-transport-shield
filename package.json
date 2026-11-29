@@ -1,14 +1,18 @@
 {
-  "name": "@vedoy/vspe-transport-shield",
-  "version": "0.3.0",
-  "description": "Bounded public VSPE transport-packet validation for Node.js; not a cryptography implementation.",
+  "name": "@vedoy/shield",
+  "version": "0.1.0",
+  "description": "Vedoy Shield: server secrets encryption and VSPE transport packet validation (experimental).",
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./node/index.js"
+    ".": "./node/index.js",
+    "./transport": "./node/index.js",
+    "./secrets": "./node/secrets.cjs"
   },
   "files": [
     "node/index.js",
+    "node/secrets.cjs",
+    "node/SECRETS.md",
     "README.md",
     "LICENSE"
   ],
@@ -16,16 +20,27 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test node/test/*.test.js",
-    "pack:check": "npm pack --dry-run"
+    "test": "node --test node/test/*.test.js node/secrets.test.cjs",
+    "pack:check": "npm pack --dry-run",
+    "prepublishOnly": "npm test"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leandervedoy/vedoy-vspe-transport-shield.git"
+  },
+  "bugs": {
+    "url": "https://github.com/leandervedoy/vedoy-vspe-transport-shield/issues"
+  },
+  "homepage": "https://github.com/leandervedoy/vedoy-vspe-transport-shield#readme",
   "keywords": [
     "vedoy",
-    "vspe",
-    "transport",
+    "shield",
+    "aes-256-gcm",
+    "server-secrets",
     "packet-validation",
     "security-research"
   ]
