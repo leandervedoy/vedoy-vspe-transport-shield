@@ -1,78 +1,62 @@
-# Vedoy VSPE Transport Shield
+# Vedoy Shield
 
-An experimental Rust transport-security core for Vedoy Studio applications.
+Vedoy Shield is a security-toolkit project from Vedoy. This npm package provides two **separate** Node.js interfaces:
 
-## Current scope
+- `@vedoy/shield/secrets` — authenticated AES-256-GCM encryption of small server-configuration values using standard Node.js cryptography.
+- `@vedoy/shield/transport` (also the package root) — validation and encoding of public VSPE packet structures, **not** transport encryption or session establishment.
 
-The library provides a test-covered research implementation of:
+## Install
 
-- authenticated hybrid startup using X25519 and ML-KEM-1024;
-- explicit peer-identity pinning and transcript signatures;
-- encrypted, crash-atomic local state and outbox persistence;
-- a fail-closed optional bridge to Signal's SPQR ratchet; and
-- versioned JSON transport envelopes with bounded parsing.
-
-`transport::encode_packet` and `transport::decode_packet` define the public
-wire boundary. They reject malformed or oversized packets, but do not establish
-network trust; applications must use authenticated transport and pass decoded
-packets through the durable session API before exposing plaintext.
-
-The crate source lives in `rust/vedoy-shield-core/`; the repository-root
-`Cargo.toml` is the canonical build entrypoint.
-
-## Security status
-
-**This is not production-ready cryptography.** It has not had an independent
-security audit, it is not PQXDH or a complete Double/Triple Ratchet, and it
-does not include a relay, VPN, mobile FFI, hardware key-store adapter, account
-system, or deployment configuration. No application may describe itself as
-post-quantum secure merely by depending on this crate.
-
-In particular, the default build fails closed when the optional SPQR feature is
-not enabled. Enabling `signal-spqr` introduces AGPL-3.0-only obligations and
-requires legal and security review before any commercial use.
-
-## Build and test
-
-Rust 1.88 or newer and a Unix-like build environment are required.
-
-```bash
-cargo fmt --all -- --check
-cargo clippy --all-targets -- -D warnings
-cargo test --all-targets
-
-# Only after accepting the Signal SPQR licensing obligations:
-cargo test --all-targets --features signal-spqr
+```sh
+npm install @vedoy/shield
 ```
 
-Do not use production credentials, keys, messages, or identity documents in
-tests. See [the core documentation](rust/vedoy-shield-core/README.md), the
-[security policy](docs/SECURITY.md), and the
-[integration plan](docs/INTEGRATION.md) before integration.
+**The package has not yet been published to npm.** Until it is published, developers can install the tested release branch from GitHub:
 
-## Node.js package
-
-The default Node.js export remains an ESM validator/encoder for the public
-encrypted packet format. It does **not** implement transport cryptography,
-sessions or key management.
-
-Node package v0.4.0 also adds the separate CommonJS
-`@vedoy/vspe-transport-shield/secrets` extension: a bounded, context-bound
-AES-256-GCM envelope for small server configuration strings. See
-[Shield server secrets](node/SECRETS.md) for the exact API, wire format, key
-handling, limitations and tests. This extension uses standard `node:crypto`,
-does not use the experimental VSPE protocol, and has no independent audit.
-
-```bash
-npm install @vedoy/vspe-transport-shield
+```sh
+npm install github:leandervedoy/vedoy-vspe-transport-shield#release/npm-vedoy-shield
 ```
 
-Until the npm package is published under the `@vedoy` scope, install this
-repository directly:
+## Server secrets
 
-```bash
-npm install github:leandervedoy/vedoy-vspe-transport-shield
+```js
+const { randomBytes } = require("node:crypto");
+const { sealSecrets, openSecrets } = require("@vedoy/shield/secrets");
+
+const key = randomBytes(32); // Keep in a separate, protected secret store
+const kid = "example-key-v1";
+const context = { app: "my-server", environment: "production", purpose: "server-config" };
+const envelope = sealSecrets(JSON.stringify({ example: "value" }), { key, kid, context });
+const original = JSON.parse(openSecrets(envelope, { keys: { [kid]: key }, context }));
 ```
 
-Run `npm test` for the Node transport tests and `npm run pack:check` to inspect
-the npm tarball before publishing.
+The encrypted envelope **and the separate decryption key** must be protected. This feature does not encrypt database records, and it has not received an independent security audit. See [the full secrets specification](node/SECRETS.md).
+
+## Transport
+
+```js
+import { validatePacket, encodePacket, decodePacket } from "@vedoy/shield/transport";
+```
+
+These functions validate packets and encode/decode untrusted wire representations. They do **not** encrypt messages, authenticate peers, establish sessions or make an app post-quantum secure.
+
+## Rust research core
+
+The repository also contains the independent, experimental Rust transport-security core in `rust/vedoy-shield-core/`. This Rust crate is **not shipped in the npm package**. It explores authenticated X25519/ML-KEM-1024 startup, identity pinning and crash-atomic encrypted state. It is **not production-ready** and has not been independently audited. The optional Signal SPQR integration has AGPL-3.0-only obligations requiring review before commercial use.
+
+## Tests and publishing
+
+```sh
+npm test
+npm run pack:check
+```
+
+To publish, the npm scope `@vedoy` must belong to an account or organization with publish permission. After enabling npm two-factor authentication or configuring the supported trusted-publishing flow and reviewing `npm pack --dry-run`, publish from this release branch:
+
+```sh
+npm publish --access public
+```
+
+Do not publish until permission, package identity, licensing and security review are confirmed. See [security](docs/SECURITY.md), [integration plan](docs/INTEGRATION.md) and [Shield Secrets](node/SECRETS.md).
+
+MIT licensed; copyright (c) 2026 Leander Vedoy.
