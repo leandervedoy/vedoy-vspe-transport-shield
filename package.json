@@ -1,11 +1,12 @@
 {
-  "name": "@vedoy/vspe-transport-shield",
-  "version": "0.4.0",
-  "description": "VSPE packet validation and a separate standard AES-256-GCM server-secrets envelope for Node.js.",
+  "name": "@vedoy/shield",
+  "version": "0.1.0",
+  "description": "Vedoy Shield: server secrets encryption and VSPE transport packet validation (experimental).",
   "license": "MIT",
   "type": "module",
   "exports": {
     ".": "./node/index.js",
+    "./transport": "./node/index.js",
     "./secrets": "./node/secrets.cjs"
   },
   "files": [
@@ -20,15 +21,26 @@
   },
   "scripts": {
     "test": "node --test node/test/*.test.js node/secrets.test.cjs",
-    "pack:check": "npm pack --dry-run"
+    "pack:check": "npm pack --dry-run",
+    "prepublishOnly": "npm test"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leandervedoy/vedoy-vspe-transport-shield.git"
+  },
+  "bugs": {
+    "url": "https://github.com/leandervedoy/vedoy-vspe-transport-shield/issues"
+  },
+  "homepage": "https://github.com/leandervedoy/vedoy-vspe-transport-shield#readme",
   "keywords": [
     "vedoy",
-    "vspe",
-    "transport",
+    "shield",
+    "aes-256-gcm",
+    "server-secrets",
     "packet-validation",
     "security-research"
   ]
