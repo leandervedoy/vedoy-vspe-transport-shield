@@ -52,9 +52,16 @@ tests. See [the core documentation](rust/vedoy-shield-core/README.md), the
 
 ## Node.js package
 
-The repository also contains an ESM Node.js package that validates and encodes
-the public encrypted packet format. It intentionally does **not** implement
-cryptography, sessions or key management.
+The default Node.js export remains an ESM validator/encoder for the public
+encrypted packet format. It does **not** implement transport cryptography,
+sessions or key management.
+
+Node package v0.4.0 also adds the separate CommonJS
+`@vedoy/vspe-transport-shield/secrets` extension: a bounded, context-bound
+AES-256-GCM envelope for small server configuration strings. See
+[Shield server secrets](node/SECRETS.md) for the exact API, wire format, key
+handling, limitations and tests. This extension uses standard `node:crypto`,
+does not use the experimental VSPE protocol, and has no independent audit.
 
 ```bash
 npm install @vedoy/vspe-transport-shield
